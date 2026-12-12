@@ -1,0 +1,450 @@
+<!-- ... existing code ... -->
+  <title>Actividades</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            mutedRed: {
+              base: '#C96A6B',
+              soft: '#D98282',
+              deep: '#B85D5E',
+              ink: '#2B1414',
+              subtleInk: '#4A2424',
+            },
+            skinTone: {
+              light: '#F7E3D4',
+              base: '#F3D5C0',
+              warm: '#EBC3A8',
+              border: '#DFB294',
+              ink: '#3A2318',
+            },
+            softYellow: {
+              base: '#F2C94C',
+              light: '#F6DC83',
+              deep: '#D9AE2B',
+              ink: '#2E2305',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Transición suave para el acordeón */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .accordion-item[data-open="true"] .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-chevron {
+      transition: transform 0.25s ease;
+    }
+    .accordion-item[data-open="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="bg-mutedRed-base text-mutedRed-ink antialiased selection:bg-softYellow-base selection:text-softYellow-ink">
+  <!-- Contenedor principal responsivo (~60% rojo no tan intenso / ~30% color piel / ~10% amarillo suave) -->
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Barra superior en dispositivos móviles -->
+    <header class="md:hidden sticky top-0 z-30 flex items-center justify-between bg-skinTone-base border-b border-skinTone-border px-4 py-3">
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        aria-label="Abrir menú"
+        class="p-2.5 rounded-xl text-skinTone-ink hover:bg-skinTone-warm active:scale-95 transition"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <span class="text-sm font-semibold text-skinTone-ink">Actividades</span>
+      <div class="w-10"></div>
+    </header>
+
+    <!-- Fondo oscuro en móvil al abrir el menú lateral -->
+    <div
+      id="sidebarBackdrop"
+      class="fixed inset-0 z-30 bg-mutedRed-ink/45 backdrop-blur-xs hidden md:hidden transition-opacity"
+    ></div>
+
+    <!-- Menú lateral izquierdo (rojo suave apagado dominante + acentos piel y amarillo) -->
+    <aside
+      id="sidebar"
+      class="fixed md:sticky top-0 left-0 z-40 h-screen w-64 md:w-64 lg:w-72 bg-mutedRed-deep border-r border-mutedRed-soft/60 flex flex-col justify-between p-4 -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out shrink-0"
+    >
+      <!-- Navegación principal -->
+      <nav aria-label="Menú principal" class="space-y-1.5 mt-1">
+        <!-- Buscar -->
+        <button
+          type="button"
+          data-nav="Buscar"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-skinTone-light hover:bg-mutedRed-soft/60 hover:text-white transition"
+        >
+          <svg class="w-5 h-5 shrink-0 text-skinTone-base" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <span>Buscar</span>
+        </button>
+
+        <!-- Perfil -->
+        <button
+          type="button"
+          data-nav="Perfil"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-skinTone-light hover:bg-mutedRed-soft/60 hover:text-white transition"
+        >
+          <svg class="w-5 h-5 shrink-0 text-skinTone-base" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 7.5a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z" />
+          </svg>
+          <span>Perfil</span>
+        </button>
+
+        <!-- Actividades (activo por defecto con acento amarillo suave) -->
+        <button
+          type="button"
+          data-nav="Actividades"
+          class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-softYellow-base text-softYellow-ink shadow-xs transition"
+        >
+          <svg class="w-5 h-5 shrink-0 text-softYellow-ink" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Actividades</span>
+        </button>
+
+        <!-- Grupo -->
+        <button
+          type="button"
+          data-nav="Grupo"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-skinTone-light hover:bg-mutedRed-soft/60 hover:text-white transition"
+        >
+          <svg class="w-5 h-5 shrink-0 text-skinTone-base" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+          </svg>
+          <span>Grupo</span>
+        </button>
+      </nav>
+
+      <!-- Sección inferior: Usuario con menú desplegable hacia arriba -->
+      <div id="userMenuWrapper" class="relative pt-3 border-t border-mutedRed-soft/50">
+        <!-- Menú desplegable hacia arriba -->
+        <div
+          id="userDropdown"
+          role="menu"
+          aria-label="Opciones de usuario"
+          class="hidden absolute bottom-full left-0 right-0 mb-2 bg-skinTone-light border border-skinTone-border rounded-2xl shadow-lg p-1.5 z-50 origin-bottom transition"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            data-user-option="Configuración"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-skinTone-ink hover:bg-skinTone-base transition text-left"
+          >
+            <svg class="w-4 h-4 text-mutedRed-deep shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Configuración</span>
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            data-user-option="Accesibilidad"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-skinTone-ink hover:bg-skinTone-base transition text-left"
+          >
+            <svg class="w-4 h-4 text-mutedRed-deep shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm-6.75 6h13.5m-6.75 0v9m0-9l-3 9m3-9l3 9" />
+            </svg>
+            <span>Accesibilidad</span>
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            data-user-option="Condiciones"
+            class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-skinTone-ink hover:bg-skinTone-base transition text-left"
+          >
+            <svg class="w-4 h-4 text-mutedRed-deep shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Condiciones</span>
+          </button>
+        </div>
+
+        <!-- Botón Usuario -->
+        <button
+          id="userMenuBtn"
+          type="button"
+          aria-expanded="false"
+          aria-haspopup="menu"
+          class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-skinTone-ink bg-skinTone-base hover:bg-skinTone-light border border-skinTone-border transition"
+        >
+          <span class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-softYellow-base text-softYellow-ink text-xs font-bold flex items-center justify-center shrink-0">
+              U
+            </span>
+            <span>Usuario</span>
+          </span>
+          <svg
+            id="userChevron"
+            class="w-4 h-4 text-skinTone-ink/80 transition-transform duration-200"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área principal de contenido a la derecha (~60% rojo suave apagado con tarjetas color piel) -->
+    <main class="flex-1 w-full bg-mutedRed-base px-4 sm:px-8 lg:px-12 py-6 sm:py-10">
+      <div class="max-w-3xl mx-auto">
+        <!-- Título Actividades -->
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-skinTone-light mb-6">
+          Actividades
+        </h1>
+
+        <!-- Lista de solo 3 temas (tono piel cálido) -->
+        <div class="space-y-3.5" id="topicsList">
+          <!-- Tema 1: desplegable hacia abajo con 3 actividades y porcentaje -->
+          <div
+            class="accordion-item bg-skinTone-base border border-skinTone-border rounded-2xl shadow-sm overflow-hidden"
+            data-open="true"
+          >
+            <button
+              type="button"
+              aria-expanded="true"
+              class="accordion-trigger w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-skinTone-light/70 transition"
+            >
+              <span class="font-semibold text-base text-skinTone-ink">Tema 1</span>
+              <svg
+                class="accordion-chevron w-5 h-5 text-skinTone-ink shrink-0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- Contenido desplegable con 3 actividades -->
+            <div class="accordion-content">
+              <div class="accordion-inner border-t border-skinTone-border/80 bg-skinTone-light/65">
+                <ul class="divide-y divide-skinTone-border/60 px-5 py-2">
+                  <!-- Actividad 1 -->
+                  <li class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="text-sm font-medium text-skinTone-ink">Actividad 1</span>
+                    <div class="flex items-center gap-3 w-full sm:w-52">
+                      <div class="flex-1 h-2.5 bg-skinTone-warm rounded-full overflow-hidden">
+                        <div class="h-full bg-softYellow-base rounded-full" style="width: 85%;"></div>
+                      </div>
+                      <span class="text-xs font-bold text-skinTone-ink w-10 text-right tabular-nums">85%</span>
+                    </div>
+                  </li>
+
+                  <!-- Actividad 2 -->
+                  <li class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="text-sm font-medium text-skinTone-ink">Actividad 2</span>
+                    <div class="flex items-center gap-3 w-full sm:w-52">
+                      <div class="flex-1 h-2.5 bg-skinTone-warm rounded-full overflow-hidden">
+                        <div class="h-full bg-softYellow-base rounded-full" style="width: 50%;"></div>
+                      </div>
+                      <span class="text-xs font-bold text-skinTone-ink w-10 text-right tabular-nums">50%</span>
+                    </div>
+                  </li>
+
+                  <!-- Actividad 3 -->
+                  <li class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="text-sm font-medium text-skinTone-ink">Actividad 3</span>
+                    <div class="flex items-center gap-3 w-full sm:w-52">
+                      <div class="flex-1 h-2.5 bg-skinTone-warm rounded-full overflow-hidden">
+                        <div class="h-full bg-softYellow-deep rounded-full" style="width: 100%;"></div>
+                      </div>
+                      <span class="text-xs font-bold text-skinTone-ink w-10 text-right tabular-nums">100%</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tema 2 -->
+          <div class="bg-skinTone-base border border-skinTone-border rounded-2xl shadow-sm px-5 py-4 flex items-center justify-between">
+            <span class="font-semibold text-base text-skinTone-ink">Tema 2</span>
+          </div>
+
+          <!-- Tema 3 -->
+          <div class="bg-skinTone-base border border-skinTone-border rounded-2xl shadow-sm px-5 py-4 flex items-center justify-between">
+            <span class="font-semibold text-base text-skinTone-ink">Tema 3</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Aviso flotante ligero para retroalimentación visual -->
+  <div
+    id="statusToast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-24 right-5 sm:right-8 z-50 max-w-xs bg-skinTone-light text-skinTone-ink border border-skinTone-border text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none translate-y-2 transition-all duration-200"
+  ></div>
+
+  <!-- Panel interactivo de notificaciones encima del botón flotante -->
+  <div
+    id="notificationsPanel"
+    role="region"
+    aria-label="Centro de notificaciones"
+    class="hidden fixed bottom-22 right-5 sm:bottom-24 sm:right-8 z-40 w-72 sm:w-80 bg-skinTone-light border border-skinTone-border rounded-2xl shadow-xl p-4"
+  >
+    <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-skinTone-border/70">
+      <span class="text-sm font-bold text-skinTone-ink">Notificaciones</span>
+      <button
+        id="markReadBtn"
+        type="button"
+        class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-softYellow-light text-softYellow-ink hover:bg-softYellow-base transition"
+      >
+        Marcar leídas
+      </button>
+    </div>
+    <ul id="notificationsList" class="space-y-2 text-xs text-skinTone-ink">
+      <li class="p-2.5 rounded-xl bg-skinTone-base border border-skinTone-border/60 flex items-start gap-2">
+        <span class="w-2 h-2 mt-1 rounded-full bg-mutedRed-base shrink-0"></span>
+        <span>Actividad 1 alcanzó el 85% de avance en Tema 1.</span>
+      </li>
+      <li class="p-2.5 rounded-xl bg-skinTone-base border border-skinTone-border/60 flex items-start gap-2">
+        <span class="w-2 h-2 mt-1 rounded-full bg-softYellow-deep shrink-0"></span>
+        <span>Actividad 3 completada al 100%.</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Botón flotante abajo a la derecha con campana de notificaciones (acento amarillo suave) -->
+  <button
+    id="notificationBellBtn"
+    type="button"
+    aria-label="Notificaciones"
+    aria-expanded="false"
+    class="fixed bottom-5 right-5 sm:bottom-7 sm:right-8 z-40 w-14 h-14 rounded-full bg-softYellow-base hover:bg-softYellow-light active:scale-95 text-softYellow-ink border border-softYellow-deep/40 shadow-lg flex items-center justify-center transition"
+  >
+    <span class="relative flex items-center justify-center">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+      </svg>
+      <span id="notifBadge" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-mutedRed-deep rounded-full ring-2 ring-softYellow-base"></span>
+    </span>
+  </button>
+
+  <script>
+    (function () {
+      try {
+        // Elementos del menú lateral en móvil
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+        function openSidebar() {
+          sidebar.classList.remove('-translate-x-full');
+          sidebarBackdrop.classList.remove('hidden');
+        }
+
+        function closeSidebar() {
+          sidebar.classList.add('-translate-x-full');
+          sidebarBackdrop.classList.add('hidden');
+        }
+
+        if (mobileMenuBtn && sidebar && sidebarBackdrop) {
+          mobileMenuBtn.addEventListener('click', openSidebar);
+          sidebarBackdrop.addEventListener('click', closeSidebar);
+        }
+
+        // Selección visual de elementos del menú principal
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach((item) => {
+          item.addEventListener('click', () => {
+            navItems.forEach((btn) => {
+              btn.classList.remove('active', 'bg-softYellow-base', 'text-softYellow-ink', 'font-semibold', 'shadow-xs');
+              btn.classList.add('text-skinTone-light', 'font-medium');
+              const icon = btn.querySelector('svg');
+              if (icon) {
+                icon.classList.remove('text-softYellow-ink');
+                icon.classList.add('text-skinTone-base');
+              }
+            });
+
+            item.classList.add('active', 'bg-softYellow-base', 'text-softYellow-ink', 'font-semibold', 'shadow-xs');
+            item.classList.remove('text-skinTone-light', 'font-medium');
+            const activeIcon = item.querySelector('svg');
+            if (activeIcon) {
+              activeIcon.classList.remove('text-skinTone-base');
+              activeIcon.classList.add('text-softYellow-ink');
+            }
+
+            if (window.innerWidth < 768) {
+              closeSidebar();
+            }
+          });
+        });
+
+        // Menú desplegable hacia arriba de Usuario
+<!-- ... existing code ... -->
+        // Botón flotante de campana de notificaciones y panel interactivo
+        const bellBtn = document.getElementById('notificationBellBtn');
+        const notifBadge = document.getElementById('notifBadge');
+        const notificationsPanel = document.getElementById('notificationsPanel');
+        const markReadBtn = document.getElementById('markReadBtn');
+
+        if (bellBtn && notificationsPanel) {
+          bellBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = notificationsPanel.classList.contains('hidden');
+            notificationsPanel.classList.toggle('hidden', !isHidden);
+            bellBtn.setAttribute('aria-expanded', String(isHidden));
+          });
+
+          document.addEventListener('click', (e) => {
+            if (!notificationsPanel.contains(e.target) && !bellBtn.contains(e.target)) {
+              notificationsPanel.classList.add('hidden');
+              bellBtn.setAttribute('aria-expanded', 'false');
+            }
+          });
+        }
+
+        if (markReadBtn) {
+          markReadBtn.addEventListener('click', () => {
+            if (notifBadge) {
+              notifBadge.classList.add('hidden');
+            }
+            if (notificationsPanel) {
+              notificationsPanel.classList.add('hidden');
+              bellBtn.setAttribute('aria-expanded', 'false');
+            }
+            showToast('Notificaciones leídas');
+          });
+        }
+      } catch (error) {
+        console.error('Error al inicializar la interfaz:', error);
+      }
+    })();
+  </script>
+</body>
+</html>
